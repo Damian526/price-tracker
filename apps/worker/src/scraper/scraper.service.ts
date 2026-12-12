@@ -176,7 +176,7 @@ export class ScraperService {
         const page = await context.newPage();
         try {
           // 2. Build the search URL and navigate
-          const searchUrl = this.xkomParser.getSearchUrl(query);
+          const searchUrl = parser.getSearchUrl(query);
           await page.goto(searchUrl, {
             waitUntil: 'domcontentloaded',
             timeout: 30000,

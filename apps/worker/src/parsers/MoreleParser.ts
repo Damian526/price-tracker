@@ -23,7 +23,7 @@ export class MoreleParser implements StoreParser {
     page: Page,
     limit = 3,
   ): Promise<ParsedSearchResult[]> {
-    const cards = page.locator('.cat-product');
+    const cards = page.locator('[data-testid="product-card"]');
     await cards.first().waitFor({ state: 'attached', timeout: 10000 });
 
     const count = Math.min(await cards.count(), limit);
@@ -32,12 +32,15 @@ export class MoreleParser implements StoreParser {
     for (let i = 0; i < count; i++) {
       const card = cards.nth(i);
 
-      const titleLink = card.locator('a.productLink').first();
+      const titleLink = card.locator('a[data-testid="product-link"]').first();
       const title = (await titleLink.innerText()).trim();
       const href = await titleLink.getAttribute('href');
-      const priceText = await card.locator('.price-new').first().innerText();
+      const priceText = await card
+        .locator('.product-card__price-current')
+        .first()
+        .innerText();
 
-      const imgLocator = card.locator('img').first();
+      const imgLocator = card.locator('img.product-card__img').first();
       const imageUrl =
         (await imgLocator.getAttribute('src')) ||
         (await imgLocator.getAttribute('data-src')) ||
