@@ -14,8 +14,9 @@ useHead({
       <h1 class="text-4xl font-extrabold tracking-tight text-highlighted sm:text-5xl">
         Find the best tech prices.
       </h1>
-      <p class="text-lg text-toned">
-        Instantly search X-Kom (and more coming soon) to compare prices, or set up a tracker to get emailed when a price drops.
+      <p class="text-lg text-gray-600 dark:text-gray-300">
+        Compare live prices across <strong>x-kom.pl</strong> and <strong>morele.net</strong>, or set up a tracker to get
+        emailed when a price drops.
       </p>
     </div>
 

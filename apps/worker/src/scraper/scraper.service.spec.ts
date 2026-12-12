@@ -2,11 +2,7 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
-import {
-  PriceSnapshot,
-  SearchSession,
-  Tracker,
-} from '@price-tracker/database';
+import { PriceSnapshot, SearchSession, Tracker } from '@price-tracker/database';
 import { chromium } from 'playwright';
 import { MailService } from '../mail/mail.service';
 import { ScraperService } from './scraper.service';

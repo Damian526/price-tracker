@@ -2,12 +2,13 @@
   "eslint.useFlatConfig": true,
   "eslint.workingDirectories": [{ "mode": "auto" }],
   "eslint.validate": ["javascript", "typescript", "vue"],
-  "[vue]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.formatOnSave": false,
-    "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" }
-  },
-  "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+
+  // Frontend (apps/web): ESLint is the formatter, so Option+Shift+F follows the same rules as lint
+  "eslint.format.enable": true,
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "[vue]": { "editor.defaultFormatter": "dbaeumer.vscode-eslint" },
+
+  // Backend (apps/api, apps/worker): Prettier (they have their own .prettierrc)
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" }
 }

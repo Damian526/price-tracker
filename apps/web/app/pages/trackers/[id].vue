@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { ITracker, IPriceSnapshot } from '@price-tracker/shared'
 
 const route = useRoute() // Gives us access to the [id] in the URL
-const config = useRuntimeConfig()
+const api = useApi()
 const toast = useToast()
 
 const trackerId = route.params.id as string
@@ -14,13 +14,13 @@ const {
   data: tracker,
   pending: trackerPending,
   refresh: refreshTracker
-} = useFetch<ITracker>(`${config.public.apiBase}/trackers/${trackerId}`)
+} = useAsyncData<ITracker>(`tracker-${trackerId}`, () => api.trackers.getOne(trackerId))
 
 const {
   data: snapshots,
   pending: historyPending,
   refresh: refreshHistory
-} = useFetch<IPriceSnapshot[]>(`${config.public.apiBase}/trackers/${trackerId}/history`)
+} = useAsyncData<IPriceSnapshot[]>(`tracker-${trackerId}-history`, () => api.trackers.getHistory(trackerId))
 
 // 2. Computed Analytics: Calculate 30-Day Lowest and Highest prices automatically
 const lowestPrice = computed(() => {
@@ -37,9 +37,7 @@ const highestPrice = computed(() => {
 const handleManualCheck = async () => {
   isCheckingNow.value = true
   try {
-    await $fetch(`${config.public.apiBase}/trackers/${trackerId}/check`, {
-      method: 'POST'
-    })
+    await api.trackers.triggerCheck(trackerId)
     toast.add({
       title: 'Scrape job queued!',
       description: 'Playwright is checking the store now. Refreshing in 6 seconds...',
