@@ -29,7 +29,7 @@ describe('SearchController (Unit)', () => {
     mockSearchService.initiateSearch.mockResolvedValue({ sessionId: 'abc' });
 
     // Act
-    const result = await controller.search('laptop');
+    const result = await controller.search({ query: 'laptop' });
 
     // Assert
     expect(mockSearchService.initiateSearch).toHaveBeenCalledWith('laptop');

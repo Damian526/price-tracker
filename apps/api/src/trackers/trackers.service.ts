@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import {
   PriceSnapshot,
   PriceSnapshotDocument,
@@ -54,10 +54,6 @@ export class TrackersService {
   }
 
   async findOne(id: string) {
-    if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException(`Invalid tracker ID`);
-    }
-
     const tracker = await this.trackerModel.findById(id).exec();
     if (!tracker) throw new NotFoundException('Tracker not found');
     return tracker;
