@@ -90,8 +90,13 @@ const handleSearch = async () => {
   try {
     const { sessionId } = await api.search.initiate(query.value.trim())
     pollForResults(sessionId)
-  } catch {
-    error.value = 'Failed to connect to the API. Make sure the backend is running.'
+  } catch (err) {
+    const message = err instanceof Error ? err.message : ''
+    if (message.includes('429')) {
+      error.value = 'Too many searches in a short time. Please wait 60 seconds and try again.'
+    } else {
+      error.value = 'Failed to connect to the API. Make sure the backend is running.'
+    }
     isLoading.value = false
   }
 }

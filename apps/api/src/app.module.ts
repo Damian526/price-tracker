@@ -1,52 +1,36 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Tracker, TrackerSchema } from '@price-tracker/database';
-import { PriceSnapshot, PriceSnapshotSchema } from '@price-tracker/database';
 import { ScheduleModule } from '@nestjs/schedule';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { TrackersController } from './trackers/trackers.controller';
-import { TrackersService } from './trackers/trackers.service';
-import { CronService } from './cron/cron.service';
-import { MessagingModule } from './messaging/messaging.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AppController } from './app.controller';
+import { CronModule } from './cron/cron.module';
 import { SearchModule } from './search/search.module';
+import { TrackersModule } from './trackers/trackers.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
+    ConfigModule.forRoot({ isGlobal: true }),
+    ScheduleModule.forRoot(),
+
+    // Global Rate Limiter: 60 requests per 60 seconds per IP
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60000, limit: 60 }]),
+
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
-        uri: configService.getOrThrow<string>('MONGODB_URI') ?? '',
+        uri: configService.getOrThrow<string>('MONGODB_URI'),
       }),
       inject: [ConfigService],
     }),
-    MongooseModule.forFeature([
-      { name: Tracker.name, schema: TrackerSchema },
-      { name: PriceSnapshot.name, schema: PriceSnapshotSchema },
-    ]),
-    MessagingModule,
+
+    // Feature modules
+    TrackersModule,
     SearchModule,
-    ScheduleModule.forRoot(),
-    ClientsModule.registerAsync([
-      {
-        name: 'SCRAPE_SERVICE',
-        imports: [ConfigModule],
-        useFactory: (configService: ConfigService) => ({
-          transport: Transport.RMQ,
-          options: {
-            urls: [configService.getOrThrow<string>('RABBITMQ_URL')],
-            queue: 'scrape',
-            queueOptions: { durable: true },
-          },
-        }),
-        inject: [ConfigService],
-      },
-    ]),
+    CronModule,
   ],
-  controllers: [TrackersController],
-  providers: [TrackersService, CronService],
+  controllers: [AppController], // GET /health
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
