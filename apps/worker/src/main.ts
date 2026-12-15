@@ -16,6 +16,9 @@ async function bootstrap() {
       },
     },
   );
+
+  // close RABBITMQ connection when docker stops container
+  app.enableShutdownHooks();
   await app.listen();
 }
 void bootstrap();

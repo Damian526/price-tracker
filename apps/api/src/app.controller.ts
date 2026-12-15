@@ -1,12 +1,25 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
+import { InjectConnection } from '@nestjs/mongoose';
+import { SkipThrottle } from '@nestjs/throttler';
+import { Connection, ConnectionStates } from 'mongoose';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(
+    @InjectConnection() private readonly mongoConnection: Connection,
+  ) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  @SkipThrottle()
+  @Get('health')
+  getHealth() {
+    const isDbConnected =
+      this.mongoConnection.readyState === ConnectionStates.connected;
+
+    return {
+      status: isDbConnected ? 'ok' : 'degraded',
+      database: isDbConnected ? 'connected' : 'disconnected',
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    };
   }
 }
