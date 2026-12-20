@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { HydratedDocument } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 import { TrackerStatus } from "@price-tracker/shared";
 
 export type TrackerDocument = HydratedDocument<Tracker>;
@@ -38,6 +38,9 @@ export class Tracker {
 
   @Prop({ default: true })
   active: boolean;
+
+  @Prop({ type: Types.ObjectId, ref: "User", required: true, index: true })
+  userId: Types.ObjectId;
 }
 
 export const TrackerSchema = SchemaFactory.createForClass(Tracker);

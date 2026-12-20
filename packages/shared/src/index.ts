@@ -48,3 +48,18 @@ export interface ISearchResultItem {
   url: string;
   imageUrl: string;
 }
+
+export interface IUser {
+  _id: string;
+  email: string;
+  name: string;
+  role: 'user' | 'admin';
+  createdAt?: string;
+}
+
+export interface IAuthResponse {
+  accessToken: string;
+  user: IUser;
+  // Only returned when the client sends header "X-Client-Type: mobile"
+  refreshToken?: string;
+}
