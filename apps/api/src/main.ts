@@ -2,12 +2,15 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // add standard HTTP security headers
   app.use(helmet());
+
+  app.use(cookieParser()); // Parses Cookie header into req.cookies
 
   // enforce dto validation and strip unknown fields
   app.useGlobalPipes(
@@ -21,7 +24,7 @@ async function bootstrap() {
   const allowedOrigins = process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
     : '*';
-  app.enableCors({ origin: allowedOrigins });
+  app.enableCors({ origin: allowedOrigins, credentials: true });
 
   // close DB & RABBITMQ connections when docker stops container
   app.enableShutdownHooks();
