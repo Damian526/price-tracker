@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Connection, ConnectionStates } from 'mongoose';
+import { Public } from './auth/decorators/public.decorator';
 
 @Controller()
 export class AppController {
@@ -10,6 +11,7 @@ export class AppController {
   ) {}
 
   @SkipThrottle()
+  @Public()
   @Get('health')
   getHealth() {
     const isDbConnected =

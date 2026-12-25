@@ -8,6 +8,7 @@ import { AppController } from './app.controller';
 import { CronModule } from './cron/cron.module';
 import { SearchModule } from './search/search.module';
 import { TrackersModule } from './trackers/trackers.module';
+import { AuthGuard } from './auth/guards/auth.guard';
 
 @Module({
   imports: [
@@ -31,6 +32,9 @@ import { TrackersModule } from './trackers/trackers.module';
     CronModule,
   ],
   controllers: [AppController], // GET /health
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
 })
 export class AppModule {}

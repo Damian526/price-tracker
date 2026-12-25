@@ -6,14 +6,16 @@ import { PriceSnapshot } from '@price-tracker/database';
 
 describe('TrackersService (Unit)', () => {
   let service: TrackersService;
-  let mockRabbitClient: any;
+  let mockRabbitClient: { emit: jest.Mock };
 
   // 1. Arrange: Set up our fakes (Mocks)
-  const mockTrackerModel = jest.fn().mockImplementation((dto) => ({
-    ...dto,
-    _id: 'fake-id',
-    save: jest.fn().mockResolvedValue({ ...dto, _id: 'fake-id' }),
-  }));
+  const mockTrackerModel = jest
+    .fn()
+    .mockImplementation((dto: Record<string, unknown>) => ({
+      ...dto,
+      _id: 'fake-id',
+      save: jest.fn().mockResolvedValue({ ...dto, _id: 'fake-id' }),
+    }));
 
   beforeEach(async () => {
     // Fake RabbitMQ client
